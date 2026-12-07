@@ -77,7 +77,8 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);disp
 .menu-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:rgba(255,255,255,.6);text-decoration:none;font-size:13.5px;font-weight:500;transition:.2s;cursor:pointer;margin-bottom:2px;}
 .menu-item:hover{background:rgba(255,255,255,.07);color:#fff;}
 .menu-item.active{background:linear-gradient(135deg,rgba(0,71,255,.3),rgba(26,0,153,.25));color:#60A5FA;border:1px solid rgba(0,71,255,.3);}
-.menu-item i{width:18px;text-align:center;font-size:14px;}
+.menu-item i{width:20px;text-align:center;font-size:15px;flex-shrink:0;opacity:.9;}
+.menu-item.active i,.menu-item:hover i{opacity:1;}
 .badge{background:var(--coral);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:auto;}
 .sidebar-bottom{padding:16px;border-top:1px solid rgba(255,255,255,.08);}
 .admin-info{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.05);}
@@ -110,6 +111,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);disp
 /* ── Tables ── */
 .card{background:var(--white);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
 .card-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;background:var(--bg-soft);}
+.card-header > i:first-child{width:34px;height:34px;flex-shrink:0;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:#EEF2FF;color:var(--tholad-blue);font-size:15px;}
 .card-header h3{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700;color:var(--navy);flex:1;}
 .btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:.2s;text-decoration:none;}
 .btn-gold{background:linear-gradient(135deg,var(--tholad-blue),var(--tholad-blue-dark));color:#fff;}
@@ -155,6 +157,19 @@ tr:hover td{background:var(--bg-soft);}
 .form-control{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;font-family:'DM Sans',sans-serif;background:var(--white);color:var(--txt);transition:.2s;outline:none;}
 .form-control:focus{border-color:var(--tholad-blue);box-shadow:0 0 0 3px rgba(0,71,255,.08);}
 select.form-control{cursor:pointer;}
+/* ── Téléphone international (drapeaux + indicatifs) ── */
+.iti{width:100%;display:block;}
+.iti .form-control{width:100%;}
+.iti__country-container .iti__selected-country{border-radius:10px 0 0 10px;}
+.iti__selected-country-primary{padding:0 8px 0 12px;}
+.iti__selected-dial-code{font-size:14px;color:var(--txt);font-weight:500;}
+.iti__country-selector{min-width:320px;border-radius:12px !important;border:1px solid var(--border) !important;box-shadow:0 12px 32px rgba(15,23,42,.14);overflow:hidden;font-family:'DM Sans',sans-serif;}
+.iti__search-input{padding:10px 12px;font-size:13px;font-family:'DM Sans',sans-serif;}
+.iti__country{font-size:13px;padding:8px 12px;}
+.iti__country.iti__highlight{background:#EEF2FF;}
+.iti__dial-code{color:var(--txt3);}
+.phone-hint{color:var(--txt3);font-size:11px;display:block;margin-top:4px;}
+.phone-hint.error{color:var(--coral);}
 
 /* ── Footer ── */
 .app-footer{
@@ -188,7 +203,91 @@ select.form-control{cursor:pointer;}
 ::-webkit-scrollbar-track{background:transparent;}
 ::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px;}
 </style>
+<link rel="stylesheet" href="{{ asset('vendor/intl-tel-input/css/intlTelInput.min.css') }}">
+<script src="{{ asset('vendor/intl-tel-input/js/intlTelInputWithUtils.min.js') }}"></script>
 @yield('extra_css')
+<script>
+// ── Téléphones internationaux : tous les <input data-phone> ──────
+// Pays africains (Afrique centrale d'abord) en tête de liste, Congo +242 par défaut.
+window.TH_PHONE_PRIORITY = ['cg','cd','ga','cm','cf','td','gq','ao','ci','sn','bj','tg','bf','ml','gn','ne','rw','bi','mg','ma','fr','be'];
+window.TH_COUNTRY_ISO = {
+  "Congo Brazzaville":"cg","Congo RDC":"cd","Gabon":"ga","Cameroun":"cm","Côte d'Ivoire":"ci","Sénégal":"sn",
+  "Mali":"ml","Guinée":"gn","Tchad":"td","Centrafrique":"cf","Angola":"ao","France":"fr","Belgique":"be",
+  "Togo":"tg","Bénin":"bj","Burkina Faso":"bf","Rwanda":"rw","Burundi":"bi","Madagascar":"mg","Maroc":"ma",
+  "Guinée équatoriale":"gq","Niger":"ne","Algérie":"dz"
+};
+(function(){
+  const instances = new Map();
+  function init(input){
+    if (instances.has(input) || typeof window.intlTelInput !== 'function') return;
+    const iti = window.intlTelInput(input, {
+      initialCountry: input.dataset.phoneCountry || 'cg',
+      countryOrder: window.TH_PHONE_PRIORITY,
+      separateDialCode: true,
+      countrySearch: true,
+      countryNameLocale: 'fr',
+      formatAsYouType: true,
+      dropdownParent: document.body,
+      uiTranslations: {
+        searchPlaceholder: 'Rechercher un pays…',
+        searchEmptyState: 'Aucun résultat',
+        countryListAriaLabel: 'Liste des pays',
+        noCountrySelected: 'Choisir un pays',
+        closeCountrySelectorAriaLabel: 'Fermer',
+        clearSearchAriaLabel: 'Effacer la recherche'
+      }
+    });
+    instances.set(input, iti);
+    input.addEventListener('blur', () => validate(input));
+  }
+  function fullNumber(input){
+    const iti = instances.get(input);
+    const raw = (input.value || '').trim();
+    if (!iti || !raw) return raw;
+    const e164 = iti.getNumber();
+    if (e164 && e164.startsWith('+')) return e164;
+    const c = iti.getSelectedCountry();
+    const digits = raw.replace(/[^\d]/g, '');
+    return c && c.dialCode ? '+' + c.dialCode + digits : raw;
+  }
+  function validate(input){
+    const iti = instances.get(input);
+    if (!iti) return true;
+    let hint = input.closest('.form-group')?.querySelector('.phone-hint[data-auto]');
+    const ok = !input.value.trim() || iti.isValidNumber();
+    if (!ok) {
+      if (!hint) {
+        hint = document.createElement('small');
+        hint.className = 'phone-hint error'; hint.dataset.auto = '1';
+        input.closest('.iti').after(hint);
+      }
+      hint.textContent = 'Numéro inhabituel pour ce pays : vérifiez-le.';
+    } else if (hint) { hint.remove(); }
+    return ok;
+  }
+  // Change le pays d'un champ téléphone (utilisé quand on change le pays du formulaire).
+  // N'écrase pas un numéro déjà saisi.
+  window.thSetPhoneCountry = function(input, countryNameOrIso){
+    if (!input) return;
+    const iso = (window.TH_COUNTRY_ISO[countryNameOrIso] || countryNameOrIso || '').toLowerCase();
+    if (!iso) return;
+    const iti = instances.get(input);
+    if (!iti) { input.dataset.phoneCountry = iso; return; }
+    if (!input.value.trim()) iti.setSelectedCountry(iso);
+  };
+  window.thInitPhones = function(root){
+    (root || document).querySelectorAll('input[data-phone]').forEach(init);
+  };
+  document.addEventListener('DOMContentLoaded', () => window.thInitPhones());
+  // À l'envoi : on enregistre toujours le numéro complet avec l'indicatif (+242…)
+  document.addEventListener('submit', e => {
+    if (e.defaultPrevented) return;
+    e.target.querySelectorAll('input[data-phone]').forEach(input => {
+      if (instances.has(input)) input.value = fullNumber(input);
+    });
+  });
+})();
+</script>
 </head>
 <body>
 
@@ -214,55 +313,55 @@ select.form-control{cursor:pointer;}
   <nav class="sidebar-menu">
     <div class="menu-section">Principal</div>
     <a href="{{ route('admin.dashboard') }}" class="menu-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-      <i class="fas fa-chart-pie"></i> Dashboard
+      <i class="fa-solid fa-gauge-high"></i> Dashboard
     </a>
 
     <div class="menu-section">Gestion</div>
 
     {{-- Propriétés --}}
     <a href="{{ route('admin.properties.index') }}" class="menu-item {{ request()->routeIs('admin.properties.*') ? 'active' : '' }}">
-      <i class="fas fa-building"></i> Propriétés
+      <i class="fa-solid fa-building"></i> Propriétés
     </a>
 
     {{-- Propriétaires --}}
     <a href="{{ route('admin.owners.index') }}" class="menu-item {{ request()->routeIs('admin.owners.*') ? 'active' : '' }}">
-      <i class="fas fa-home"></i> Propriétaires
+      <i class="fa-solid fa-user-tie"></i> Propriétaires
       @php $pendingOwners = \App\Models\OwnerProfile::where('status','en_attente')->count(); @endphp
       @if($pendingOwners > 0)<span class="badge">{{ $pendingOwners }}</span>@endif
     </a>
 
     {{-- Réservations --}}
     <a href="{{ route('admin.bookings.index') }}" class="menu-item {{ request()->routeIs('admin.bookings.*') ? 'active' : '' }}">
-      <i class="fas fa-calendar-check"></i> Réservations
+      <i class="fa-solid fa-calendar-check"></i> Réservations
       @php $pending = \App\Models\Booking::where('status','en_attente')->count(); @endphp
       @if($pending > 0)<span class="badge">{{ $pending }}</span>@endif
     </a>
 
     {{-- Paiements --}}
     <a href="{{ route('admin.payments.index') }}" class="menu-item {{ request()->routeIs('admin.payments.*') ? 'active' : '' }}">
-      <i class="fas fa-credit-card"></i> Paiements
+      <i class="fa-solid fa-wallet"></i> Paiements
     </a>
 
     {{-- Utilisateurs --}}
     <a href="{{ route('admin.users.index') }}" class="menu-item {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
-      <i class="fas fa-users"></i> Utilisateurs
+      <i class="fa-solid fa-users"></i> Utilisateurs
     </a>
 
     {{-- Avis --}}
     <a href="{{ route('admin.reviews.index') }}" class="menu-item {{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}">
-      <i class="fas fa-star"></i> Avis
+      <i class="fa-solid fa-star"></i> Avis
     </a>
 
     <div class="menu-section">TholadImmo</div>
 
     {{-- Agents --}}
     <a href="{{ route('admin.agents.index') }}" class="menu-item {{ request()->routeIs('admin.agents.*') ? 'active' : '' }}">
-      <i class="fas fa-id-badge"></i> Agents
+      <i class="fa-solid fa-id-card-clip"></i> Agents
     </a>
 
     {{-- Stocks --}}
     <a href="{{ route('admin.stock.index') }}" class="menu-item {{ request()->routeIs('admin.stock.*') ? 'active' : '' }}">
-      <i class="fas fa-boxes"></i> Stocks
+      <i class="fa-solid fa-boxes-stacked"></i> Stocks
       @php
         $stockAlerts = 0;
         try { $stockAlerts = \App\Models\StockAlert::where('is_resolved',false)->where('is_read',false)->count(); } catch(\Exception $e) {}
@@ -276,23 +375,23 @@ select.form-control{cursor:pointer;}
 
     {{-- Comptabilité --}}
     <a href="{{ route('admin.accounting.index') }}" class="menu-item {{ request()->routeIs('admin.accounting.*') ? 'active' : '' }}">
-      <i class="fas fa-coins"></i> Comptabilité
+      <i class="fa-solid fa-calculator"></i> Comptabilité
     </a>
 
     {{-- Support --}}
     <a href="{{ route('admin.support.index') }}" class="menu-item {{ request()->routeIs('admin.support.*') ? 'active' : '' }}">
-      <i class="fas fa-headset"></i> Support
+      <i class="fa-solid fa-headset"></i> Support
       @php $open = \App\Models\SupportTicket::where('status','ouvert')->count(); @endphp
       @if($open > 0)<span class="badge">{{ $open }}</span>@endif
     </a>
 
     <div class="menu-section">Système</div>
     <a href="{{ route('admin.settings') }}" class="menu-item {{ request()->routeIs('admin.settings') ? 'active' : '' }}">
-      <i class="fas fa-cog"></i> Paramètres
+      <i class="fa-solid fa-gear"></i> Paramètres
     </a>
     <a href="{{ route('admin.logout') }}" class="menu-item"
        onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-      <i class="fas fa-sign-out-alt"></i> Déconnexion
+      <i class="fa-solid fa-right-from-bracket"></i> Déconnexion
     </a>
     <form id="logout-form" action="{{ route('admin.logout') }}" method="POST" style="display:none;">@csrf</form>
   </nav>

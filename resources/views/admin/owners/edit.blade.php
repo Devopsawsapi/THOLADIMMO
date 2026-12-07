@@ -41,7 +41,7 @@
         </div>
         <div class="form-group">
           <label>Téléphone</label>
-          <input type="text" name="phone" class="form-control" value="{{ old('phone', $user->phone) }}">
+          <input type="tel" name="phone" class="form-control" data-phone value="{{ old('phone', $user->phone) }}" autocomplete="tel">
         </div>
       </div>
     </div>
@@ -78,7 +78,7 @@
       <div style="padding:22px;">
         <div class="form-group">
           <label>Numéro Mobile Money</label>
-          <input type="text" name="mobile_money_number" class="form-control" value="{{ old('mobile_money_number', $p->mobile_money_number ?? '') }}" placeholder="+242...">
+          <input type="tel" name="mobile_money_number" class="form-control" data-phone value="{{ old('mobile_money_number', $p->mobile_money_number ?? '') }}" autocomplete="tel">
         </div>
         <div class="grid-2">
           <div class="form-group">
@@ -128,7 +128,7 @@
         <div class="grid-2">
           <div class="form-group">
             <label>Téléphone pro</label>
-            <input type="text" name="contact_phone" class="form-control" value="{{ old('contact_phone', $p->contact_phone ?? '') }}">
+            <input type="tel" name="contact_phone" class="form-control" data-phone value="{{ old('contact_phone', $p->contact_phone ?? '') }}" autocomplete="tel">
           </div>
           <div class="form-group">
             <label>Email pro</label>

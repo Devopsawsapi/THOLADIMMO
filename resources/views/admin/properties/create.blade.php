@@ -27,7 +27,7 @@
 <!-- ═══ TYPE DE BIEN ═══ -->
 <div class="card" style="margin-bottom:20px;">
   <div class="card-header">
-    <i class="fas fa-home" style="color:var(--tholad-blue);"></i>
+    <i class="fa-solid fa-house-chimney" style="color:var(--tholad-blue);"></i>
     <h3>Type de bien</h3>
   </div>
   <div style="padding:22px;">
@@ -36,15 +36,15 @@
       <div id="type-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:8px;">
         @php
         $types = [
-          'appartement'  => ['icon'=>'building',            'label'=>'Appartement'],
-          'villa'        => ['icon'=>'home',                 'label'=>'Villa'],
-          'studio'       => ['icon'=>'door-open',            'label'=>'Studio'],
-          'maison'       => ['icon'=>'house-user',           'label'=>'Maison'],
+          'appartement'  => ['icon'=>'building',             'label'=>'Appartement'],
+          'villa'        => ['icon'=>'house-chimney-window', 'label'=>'Villa'],
+          'studio'       => ['icon'=>'couch',                'label'=>'Studio'],
+          'maison'       => ['icon'=>'house',                'label'=>'Maison'],
           'chambre'      => ['icon'=>'bed',                  'label'=>'Chambre'],
           'bureau'       => ['icon'=>'briefcase',            'label'=>'Bureau'],
-          'salle_reunion'=> ['icon'=>'chalkboard-teacher',   'label'=>'Salle de réunion'],
-          'salle_fete'   => ['icon'=>'glass-cheers',         'label'=>'Salle des fêtes'],
-          'terrain'      => ['icon'=>'map',                  'label'=>'Terrain'],
+          'salle_reunion'=> ['icon'=>'people-group',         'label'=>'Salle de réunion'],
+          'salle_fete'   => ['icon'=>'champagne-glasses',    'label'=>'Salle des fêtes'],
+          'terrain'      => ['icon'=>'mountain-sun',         'label'=>'Terrain'],
           'entrepot'     => ['icon'=>'warehouse',            'label'=>'Entrepôt'],
           'commerce'     => ['icon'=>'store',                'label'=>'Commerce'],
         ];
@@ -52,8 +52,8 @@
         @foreach($types as $val => $t)
         <label class="type-card" data-type="{{ $val }}">
           <input type="radio" name="type" value="{{ $val }}" {{ old('type','appartement')==$val?'checked':'' }} style="display:none">
-          <i class="fas fa-{{ $t['icon'] }}" style="font-size:22px;margin-bottom:6px;"></i>
-          <span>{{ $t['label'] }}</span>
+          <span class="type-icon"><i class="fa-solid fa-{{ $t['icon'] }}"></i></span>
+          <span class="type-label">{{ $t['label'] }}</span>
         </label>
         @endforeach
       </div>
@@ -312,12 +312,7 @@
       <div class="grid-2">
         <div class="form-group">
           <label>Téléphone de contact</label>
-          <div style="display:flex;gap:8px;">
-            <select id="phone-indicatif-prop" style="width:100px;flex-shrink:0;" class="form-control">
-              <option value="+242">🇨🇬 +242</option>
-            </select>
-            <input type="text" name="contact_phone" class="form-control" value="{{ old('contact_phone') }}" placeholder="06 XXX XX XX">
-          </div>
+          <input type="tel" id="phone-prop" name="contact_phone" class="form-control" data-phone value="{{ old('contact_phone') }}" autocomplete="tel">
         </div>
         <div class="form-group">
           <label>Email de contact</label>
@@ -631,15 +626,23 @@
 </form>
 
 <style>
-.type-card {
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  padding:14px 10px;border:2px solid var(--border);border-radius:10px;
-  cursor:pointer;transition:all .2s;text-align:center;font-size:12px;font-weight:500;
-  color:var(--txt2);background:var(--bg-soft);
+.form-group label.type-card {
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;
+  min-height:104px;padding:16px 8px 14px;margin:0;border:1.5px solid var(--border);border-radius:12px;
+  cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .2s,background .2s;text-align:center;
+  font-size:12.5px;font-weight:500;line-height:1.25;color:var(--txt2);background:#fff;
 }
-.type-card:hover { border-color:var(--tholad-blue);color:var(--tholad-blue); }
-.type-card.selected { border-color:var(--tholad-blue);background:#EEF2FF;color:var(--tholad-blue);font-weight:600; }
-.type-card i { color:inherit; }
+.type-card .type-icon {
+  width:44px;height:44px;border-radius:12px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  background:#EEF2FF;color:var(--tholad-blue);font-size:19px;transition:all .2s;
+}
+.type-card .type-icon i { width:1.25em;text-align:center; }
+.type-card:hover { border-color:#A5B4FC;box-shadow:0 4px 14px rgba(0,71,255,.08);transform:translateY(-1px); }
+.type-card:hover .type-label { color:var(--tholad-blue); }
+.type-card.selected { border-color:var(--tholad-blue);background:#F5F7FF;box-shadow:0 0 0 3px rgba(0,71,255,.1); }
+.type-card.selected .type-label { color:var(--tholad-blue);font-weight:600; }
+.type-card.selected .type-icon { background:linear-gradient(135deg,var(--tholad-blue),var(--tholad-blue-dark));color:#fff; }
 
 .amenity-checkbox {
   display:flex;align-items:center;gap:8px;padding:8px 10px;
@@ -710,29 +713,18 @@ function buildCitySelect(cityEl, country, defaultCity = '') {
     });
   }
 }
-function buildIndicatifSelect(selectEl, defaultCode = '+242') {
-  selectEl.innerHTML = '';
-  const flags = {"Congo Brazzaville":"🇨🇬","Congo RDC":"🇨🇩","Gabon":"🇬🇦","Cameroun":"🇨🇲","Côte d'Ivoire":"🇨🇮","Sénégal":"🇸🇳","Mali":"🇲🇱","Guinée":"🇬🇳","Tchad":"🇹🇩","Centrafrique":"🇨🇫","Angola":"🇦🇴","France":"🇫🇷","Belgique":"🇧🇪","Togo":"🇹🇬","Bénin":"🇧🇯","Burkina Faso":"🇧🇫","Rwanda":"🇷🇼","Burundi":"🇧🇮","Madagascar":"🇲🇬","Maroc":"🇲🇦"};
-  Object.entries(PAYS_DATA).forEach(([pays, data]) => {
-    const opt = document.createElement('option');
-    opt.value = data.code;
-    opt.textContent = `${flags[pays]||''} ${data.code}`;
-    if (data.code === defaultCode) opt.selected = true;
-    selectEl.appendChild(opt);
-  });
-}
 
 const csProp  = document.getElementById('country-select-prop');
 const vsProp  = document.getElementById('city-select-prop');
-const indProp = document.getElementById('phone-indicatif-prop');
+const phoneProp = document.getElementById('phone-prop');
 
 buildCountrySelect(csProp, '{{ old('country','Congo Brazzaville') }}');
 buildCitySelect(vsProp, '{{ old('country','Congo Brazzaville') }}', '{{ old('city','Pointe-Noire') }}');
-buildIndicatifSelect(indProp, '+242');
+thSetPhoneCountry(phoneProp, '{{ old('country','Congo Brazzaville') }}');
 
 csProp.addEventListener('change', function() {
   buildCitySelect(vsProp, this.value);
-  if (PAYS_DATA[this.value]) indProp.value = PAYS_DATA[this.value].code;
+  thSetPhoneCountry(phoneProp, this.value);
 });
 
 // ── Type de bien dynamique ───────────────────────────────────────

@@ -52,11 +52,8 @@
 
       <div class="form-group">
         <label>Téléphone *</label>
-        <div style="display:flex;gap:8px;">
-          <select id="owner-ind" class="form-control" style="width:120px;flex-shrink:0;"></select>
-          <input type="text" name="phone" class="form-control" value="{{ old('phone') }}" required placeholder="06 XXX XX XX" style="flex:1;">
-        </div>
-        <small style="color:var(--txt3);font-size:11px;">Indicatif mis à jour automatiquement selon le pays sélectionné</small>
+        <input type="tel" id="owner-phone" name="phone" class="form-control" data-phone value="{{ old('phone') }}" required autocomplete="tel">
+        <small class="phone-hint">Choisissez le pays avec le drapeau : l'indicatif est enregistré avec le numéro.</small>
       </div>
 
       <div class="grid-2">
@@ -170,10 +167,7 @@
       </div>
       <div class="form-group">
         <label>Téléphone du contact</label>
-        <div style="display:flex;gap:8px;">
-          <select id="contact-ind" class="form-control" style="width:120px;flex-shrink:0;"></select>
-          <input type="text" name="contact_phone" class="form-control" value="{{ old('contact_phone') }}" placeholder="06 XXX XX XX">
-        </div>
+        <input type="tel" id="contact-phone" name="contact_phone" class="form-control" data-phone value="{{ old('contact_phone') }}" autocomplete="tel">
       </div>
     </div>
   </div>
@@ -206,10 +200,7 @@
     <div style="padding:22px;">
       <div class="form-group">
         <label>Numéro Mobile Money</label>
-        <div style="display:flex;gap:8px;">
-          <select id="mm-ind" class="form-control" style="width:120px;flex-shrink:0;"></select>
-          <input type="text" name="mobile_money_number" class="form-control" value="{{ old('mobile_money_number') }}" placeholder="06 XXX XX XX">
-        </div>
+        <input type="tel" id="mm-phone" name="mobile_money_number" class="form-control" data-phone value="{{ old('mobile_money_number') }}" autocomplete="tel">
       </div>
       <div class="grid-2">
         <div class="form-group">
@@ -303,7 +294,7 @@ function buildCountry(sel,def='Congo Brazzaville'){
   sel.innerHTML='<option value="">— Choisir un pays —</option>';
   Object.keys(PAYS_DATA).sort().forEach(p=>{
     const o=document.createElement('option');
-    o.value=p;o.textContent=`${FLAGS[p]||''}  ${p}`;
+    o.value=p;o.textContent=p;
     if(p===def)o.selected=true;
     sel.appendChild(o);
   });
@@ -318,28 +309,19 @@ function buildCity(sel,country,def=''){
     sel.appendChild(o);
   });
 }
-function buildIndicatifs(code='+242'){
-  ['owner-ind','contact-ind','mm-ind'].forEach(id=>{
-    const s=document.getElementById(id);if(!s)return;
-    s.innerHTML='';
-    Object.entries(PAYS_DATA).forEach(([p,d])=>{
-      const o=document.createElement('option');
-      o.value=d.code;o.textContent=`${FLAGS[p]||''} ${d.code}`;
-      if(d.code===code)o.selected=true;
-      s.appendChild(o);
-    });
-  });
+function syncPhones(country){
+  ['owner-phone','contact-phone','mm-phone'].forEach(id=>thSetPhoneCountry(document.getElementById(id),country));
 }
 
 const defC='{{ old('country','Congo Brazzaville') }}';
 const defV='{{ old('city','Pointe-Noire') }}';
 buildCountry(document.getElementById('owner-country'),defC);
 buildCity(document.getElementById('owner-city'),defC,defV);
-buildIndicatifs(PAYS_DATA[defC]?.code||'+242');
+syncPhones(defC);
 
 document.getElementById('owner-country').addEventListener('change',function(){
   buildCity(document.getElementById('owner-city'),this.value);
-  buildIndicatifs(PAYS_DATA[this.value]?.code||'+242');
+  syncPhones(this.value);
 });
 
 // Type propriétaire

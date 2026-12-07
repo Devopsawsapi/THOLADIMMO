@@ -34,7 +34,7 @@
         </div>
         <div class="form-group">
           <label>Téléphone</label>
-          <input type="text" name="phone" class="form-control" value="{{ old('phone', $agent->phone) }}" placeholder="+242...">
+          <input type="tel" name="phone" class="form-control" data-phone value="{{ old('phone', $agent->phone) }}" autocomplete="tel">
         </div>
         <div class="form-group">
           <label>Matricule</label>
@@ -72,7 +72,7 @@
         </div>
         <div class="form-group">
           <label>Téléphone</label>
-          <input type="text" name="emergency_contact_phone" class="form-control" value="{{ old('emergency_contact_phone', $agent->emergency_contact_phone) }}">
+          <input type="tel" name="emergency_contact_phone" class="form-control" data-phone value="{{ old('emergency_contact_phone', $agent->emergency_contact_phone) }}" autocomplete="tel">
         </div>
       </div>
     </div>

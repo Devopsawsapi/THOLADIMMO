@@ -37,11 +37,8 @@
 
       <div class="form-group">
         <label>Téléphone</label>
-        <div style="display:flex;gap:8px;">
-          <select id="agent-ind" class="form-control" style="width:120px;flex-shrink:0;"></select>
-          <input type="text" name="phone" class="form-control" value="{{ old('phone') }}" placeholder="06 XXX XX XX" style="flex:1;">
-        </div>
-        <small style="color:var(--txt3);font-size:11px;">Indicatif mis à jour automatiquement selon le pays</small>
+        <input type="tel" id="agent-phone" name="phone" class="form-control" data-phone value="{{ old('phone') }}" autocomplete="tel">
+        <small class="phone-hint">Choisissez le pays avec le drapeau : l'indicatif est enregistré avec le numéro.</small>
       </div>
 
       <div class="form-group">
@@ -98,10 +95,7 @@
       </div>
       <div class="form-group">
         <label>Téléphone</label>
-        <div style="display:flex;gap:8px;">
-          <select id="emerg-ind" class="form-control" style="width:120px;flex-shrink:0;"></select>
-          <input type="text" name="emergency_contact_phone" class="form-control" value="{{ old('emergency_contact_phone') }}" placeholder="06 XXX XX XX">
-        </div>
+        <input type="tel" id="emerg-phone" name="emergency_contact_phone" class="form-control" data-phone value="{{ old('emergency_contact_phone') }}" autocomplete="tel">
       </div>
       <div class="form-group">
         <label>Relation</label>
@@ -308,7 +302,7 @@ const FLAGS={"Congo Brazzaville":"🇨🇬","Congo RDC":"🇨🇩","Gabon":"🇬
 function buildCountry(s,def='Congo Brazzaville'){
   s.innerHTML='<option value="">— Choisir un pays —</option>';
   Object.keys(PAYS_DATA).sort().forEach(p=>{
-    const o=document.createElement('option');o.value=p;o.textContent=`${FLAGS[p]||''} ${p}`;
+    const o=document.createElement('option');o.value=p;o.textContent=p;
     if(p===def)o.selected=true;s.appendChild(o);
   });
 }
@@ -320,24 +314,18 @@ function buildCity(s,country,def=''){
     if(v===def)o.selected=true;s.appendChild(o);
   });
 }
-function buildInds(code='+242'){
-  ['agent-ind','emerg-ind'].forEach(id=>{
-    const s=document.getElementById(id);if(!s)return;s.innerHTML='';
-    Object.entries(PAYS_DATA).forEach(([p,d])=>{
-      const o=document.createElement('option');o.value=d.code;o.textContent=`${FLAGS[p]||''} ${d.code}`;
-      if(d.code===code)o.selected=true;s.appendChild(o);
-    });
-  });
+function syncPhones(country){
+  ['agent-phone','emerg-phone'].forEach(id=>thSetPhoneCountry(document.getElementById(id),country));
 }
 
 const defC='{{ old('country','Congo Brazzaville') }}';
 buildCountry(document.getElementById('agent-country'),defC);
 buildCity(document.getElementById('agent-city'),defC,'{{ old('city','Pointe-Noire') }}');
-buildInds(PAYS_DATA[defC]?.code||'+242');
+syncPhones(defC);
 
 document.getElementById('agent-country').addEventListener('change',function(){
   buildCity(document.getElementById('agent-city'),this.value);
-  buildInds(PAYS_DATA[this.value]?.code||'+242');
+  syncPhones(this.value);
 });
 
 // Rôle → permissions auto
