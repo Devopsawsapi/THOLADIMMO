@@ -302,9 +302,9 @@ footer strong{color:#4B5563;font-weight:700;}
          alt="Tholad Group">
     <span>ImmoStay</span>
   </div>
-  <p>
-    © {{ date('Y') }} <strong>TholadImmo</strong> — Tholad Group.
-    Développé avec ❤️ par <strong>Basile NGASSAKI ZONI</strong>
+  <p>© {{ date('Y') }} <strong>TholadImmo</strong> — Tholad Group.</p>
+  <p style="margin-top:4px;font-size:12px;color:#6B7280;">
+    Cette plateforme a été développée avec ❤️ par <strong style="color:#0047FF;">Basile Marius NGASSAKI ZONI</strong>
   </p>
 </footer>
 

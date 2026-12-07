@@ -1,0 +1,14 @@
+[1mdiff --git a/routes/api.php b/routes/api.php[m
+[1mindex 2bdc73b..7699b08 100644[m
+[1m--- a/routes/api.php[m
+[1m+++ b/routes/api.php[m
+[36m@@ -32,6 +32,9 @@[m
+     Route::get('properties/{id}',         [PropertyController::class, 'show']);[m
+     Route::get('properties/{id}/reviews', [ReviewController::class, 'propertyReviews']);[m
+ [m
+[32m+[m[32m    // Disponibilités — jours déjà réservés (utilisé par le calendrier Flutter)[m
+[32m+[m[32m    Route::get('properties/{id}/bookings/booked-dates', [BookingController::class, 'bookedDates']);[m
+[32m+[m
+     Route::get('properties/{id}/pricing',            [PropertyPricingController::class, 'index']);[m
+     Route::post('properties/{id}/pricing/calculate', [PropertyPricingController::class, 'calculate']);[m
+ [m
